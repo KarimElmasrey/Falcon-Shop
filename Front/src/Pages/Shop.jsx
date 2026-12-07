@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 
 import useCart from "../Hooks/useCart";
@@ -8,7 +9,17 @@ import ProductGrid from "../Components/Shop/ProductGrid";
 import FilterSidebar from "../Components/Shop/FilterSidebar";
 
 export default function Shop() {
-    const { allProducts } = useCart();
+
+    // Products from MongoDB + Loading + Error
+    const {
+        allProducts,
+        productsLoading,
+        productsError,
+    } = useCart();
+
+    // ==============================
+    // Filter Options
+    // ==============================
 
     const categoryOptions = [
         {
@@ -38,6 +49,10 @@ export default function Shop() {
         })),
     ];
 
+    // ==============================
+    // Price Range
+    // ==============================
+
     const minPrice =
         allProducts.length > 0
             ? Math.min(...allProducts.map((product) => product.price))
@@ -48,6 +63,10 @@ export default function Shop() {
             ? Math.max(...allProducts.map((product) => product.price))
             : 0;
 
+    // ==============================
+    // States
+    // ==============================
+
     const [filters, setFilters] = useState({
         category: "",
         brand: "",
@@ -57,7 +76,13 @@ export default function Shop() {
 
     const [showFilters, setShowFilters] = useState(false);
 
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const [sortBy, setSortBy] = useState("default");
+
+    // Update Price Filters after loading products
     useEffect(() => {
+
         if (allProducts.length === 0) return;
 
         setFilters((prev) => ({
@@ -65,12 +90,15 @@ export default function Shop() {
             selectedMinPrice: minPrice,
             selectedMaxPrice: maxPrice,
         }));
+
     }, [minPrice, maxPrice, allProducts.length]);
 
-    const [searchTerm, setSearchTerm] = useState("");
-    const [sortBy, setSortBy] = useState("default");
+    // ==============================
+    // Filter Products
+    // ==============================
 
     const filteredProducts = allProducts.filter((product) => {
+
         const matchesSearch = product.name
             .toLowerCase()
             .includes(searchTerm.toLowerCase());
@@ -85,12 +113,23 @@ export default function Shop() {
             product.price >= filters.selectedMinPrice &&
             product.price <= filters.selectedMaxPrice;
 
-        return matchesSearch && matchesCategory && matchesBrand && matchesPrice;
+        return (
+            matchesSearch &&
+            matchesCategory &&
+            matchesBrand &&
+            matchesPrice
+        );
+
     });
+
+    // ==============================
+    // Sort Products
+    // ==============================
 
     const sortedProducts = [...filteredProducts];
 
     switch (sortBy) {
+
         case "low":
             sortedProducts.sort((a, b) => a.price - b.price);
             break;
@@ -107,17 +146,72 @@ export default function Shop() {
             break;
     }
 
+    // ==============================
+    // Loading State
+    // ==============================
+
+    if (productsLoading) {
+        return (
+            <section className="min-h-[70vh] flex flex-col items-center justify-center bg-[#050816] text-white">
+
+                <div className="w-12 h-12 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin mb-5" />
+
+                <h2 className="text-xl font-semibold">
+                    Loading Products...
+                </h2>
+
+                <p className="text-gray-400 text-sm mt-2">
+                    Please wait while we fetch our products.
+                </p>
+
+            </section>
+        );
+    }
+
+    // ==============================
+    // Error State
+    // ==============================
+
+    if (productsError) {
+        return (
+            <section className="min-h-[70vh] flex flex-col items-center justify-center bg-[#050816] text-white px-5 text-center">
+
+                <h2 className="text-2xl font-bold text-red-400 mb-3">
+                    Something Went Wrong!
+                </h2>
+
+                <p className="text-gray-400 max-w-md">
+                    {productsError}
+                </p>
+
+                <p className="text-sm text-gray-500 mt-4">
+                    Please make sure the Backend server is running.
+                </p>
+
+            </section>
+        );
+    }
+
+    // ==============================
+    // Main Shop UI
+    // ==============================
+
     return (
-        <section className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6 md:py-10 pb-24 overflow-x-hidden">
+        <section className="w-full max-w-screen-2xl mx-auto px-3 sm:px-4 md:px-6 py-6 md:py-10 pb-24 overflow-x-clip">
+
             {/* Header */}
+
             <div className="flex flex-col gap-3 md:flex-row md:justify-between md:items-center">
+
                 <SearchBar
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
 
                 <div className="flex items-center gap-3">
-                    {/* زرار فتح وقفل الفلاتر على الموبايل فقط */}
+
+                    {/* Mobile Filters Button */}
+
                     <button
                         type="button"
                         onClick={() => setShowFilters((prev) => !prev)}
@@ -126,22 +220,33 @@ export default function Shop() {
                         {showFilters ? "Hide Filters ✕" : "Filters ☰"}
                     </button>
 
-                    <div className="flex-1 md:flex-none">
+                    {/* Sorting */}
+
+                    <div className="flex-1 min-w-0 md:flex-none md:w-52">
+
                         <SortDropdown
                             value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
+                            onChange={setSortBy}
                         />
+
                     </div>
+
                 </div>
+
             </div>
 
             {/* Sidebar + Products */}
+
             <div className="mt-6 md:mt-10 flex flex-col md:flex-row gap-6 md:gap-8">
+
+                {/* Filters Sidebar */}
+
                 <div
                     className={`${
                         showFilters ? "block" : "hidden"
                     } md:block w-full md:w-auto shrink-0`}
                 >
+
                     <FilterSidebar
                         filters={filters}
                         setFilters={setFilters}
@@ -150,12 +255,37 @@ export default function Shop() {
                         categoryOptions={categoryOptions}
                         brandOptions={brandOptions}
                     />
+
                 </div>
 
+                {/* Products */}
+
                 <div className="flex-1 min-w-0">
-                    <ProductGrid products={sortedProducts} />
+
+                    {sortedProducts.length > 0 ? (
+
+                        <ProductGrid products={sortedProducts} />
+
+                    ) : (
+
+                        <div className="min-h-[300px] flex flex-col items-center justify-center text-center bg-[#0B1120] rounded-2xl border border-white/5 p-6">
+
+                            <h2 className="text-xl font-bold text-white mb-2">
+                                No Products Found
+                            </h2>
+
+                            <p className="text-gray-400 text-sm">
+                                Try changing your search or filters.
+                            </p>
+
+                        </div>
+
+                    )}
+
                 </div>
+
             </div>
+
         </section>
     );
 }

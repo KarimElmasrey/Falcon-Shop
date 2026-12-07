@@ -1,43 +1,75 @@
-// *Import files and Methods*
-import {Routes , Route} from 'react-router-dom'
-// ^ Pages ^
-import Home from "./Pages/Home"
-import Product from "./Pages/Product"
-import Cart from "./Pages/Cart"
-import Favorites from "./Pages/Favorites"
+
+import { Routes, Route } from "react-router-dom";
+
+// Pages
+import Home from "./Pages/Home";
+import Product from "./Pages/Product";
+import Cart from "./Pages/Cart";
+import Favorites from "./Pages/Favorites";
 import Shop from "./Pages/Shop";
 import Contact from "./Pages/Contact";
-// import Order from "../Pages/Order"
-// import Verify from "../Pages/Verify"
-// import MyOrders from "../Pages/MyOrders"
-// import Signup from "../Pages/Signup"
-// import Login from "../Pages/Login"
-// ^ Components ^
-import Layout from "./Components/Layout/Layout"
-// ^ ShopContext (Provider) ^
-import ShopContextProvider from "./Context/ShopContext"
+import Checkout from "./Pages/Checkout";
+import Signup from "./Pages/Signup";
+import Login from "./Pages/Login";
+import AdminDashboard from "./Pages/AdminDashboard";
+
+// Components
+import Layout from "./Components/Layout/Layout";
+import IntroSplash from "./Components/UI/IntroSplash";
+
+// Routes
+import ProtectedRoute from "./Routes/ProtectedRoute";
+import Products from "./Pages/Admin/Products";
+
+// Context
+import ShopContextProvider from "./Context/ShopContext";
+import { AuthProvider } from "./Context/AuthContext";
 
 export default function App() {
-
   return (
     <ShopContextProvider>
-          <Routes>
-              <Route element={<Layout />}>
-                  <Route path="/" element={<Home />} />
+      <AuthProvider>
+        <IntroSplash />
 
-                  <Route path="/shop" element={<Shop />} />
+        <Routes>
+          {/* Main Website */}
+          <Route element={<Layout />}>
 
-                  <Route path="/product/:productId" element={<Product />} />
+            {/* Admin Protected Pages */}
+            <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/products" element={<Products />} />
+            </Route>
 
-                  <Route path="/cart" element={<Cart />} />
+            {/* Public Pages */}
+            <Route path="/" element={<Home />} />
 
-                  <Route path="/favorites" element={<Favorites />} />
+            <Route path="/shop" element={<Shop />} />
 
-                  <Route path="/contact" element={<Contact />} />
-              </Route>
-          </Routes>
+            <Route
+              path="/product/:productId"
+              element={<Product />}
+            />
+
+            <Route path="/cart" element={<Cart />} />
+
+            <Route path="/favorites" element={<Favorites />} />
+
+            <Route path="/contact" element={<Contact />} />
+
+            {/* Protected Pages */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/checkout" element={<Checkout />} />
+            </Route>
+          </Route>
+
+          {/* Authentication Pages */}
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/signup" element={<Signup />} />
+        </Routes>
+
+      </AuthProvider>
     </ShopContextProvider>
-  )
+  );
 }
-
-

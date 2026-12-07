@@ -1,5 +1,5 @@
+
 import { createContext, useEffect, useState } from "react";
-import { all_products } from "../assets/data";
 
 // Create Context
 // eslint-disable-next-line react-refresh/only-export-components
@@ -7,16 +7,22 @@ export const ShopContext = createContext();
 
 const ShopContextProvider = ({ children }) => {
 
-    // ✅ تحميل الكارت من localStorage بشكل آمن
+    // ==============================
+    // Cart State
+    // ==============================
+
     const [cartItems, setCartItems] = useState(() => {
         try {
             const saved = localStorage.getItem("cartItems");
             return saved ? JSON.parse(saved) : {};
-        // eslint-disable-next-line no-unused-vars
-        } catch (err) {
+        } catch {
             return {};
         }
     });
+
+    // ==============================
+    // Favorites State
+    // ==============================
 
     const [favorites, setFavorites] = useState(() => {
         try {
@@ -27,14 +33,77 @@ const ShopContextProvider = ({ children }) => {
         }
     });
 
-    const [allProducts] = useState(all_products);
+    // ==============================
+    // Products State (MongoDB)
+    // ==============================
 
-    // ✅ حفظ الكارت في localStorage
+    const [allProducts, setAllProducts] = useState([]);
+    const [productsLoading, setProductsLoading] = useState(true);
+    const [productsError, setProductsError] = useState("");
+
+    // Fetch Products from Backend
     useEffect(() => {
-        localStorage.setItem("cartItems", JSON.stringify(cartItems));
+        const controller = new AbortController();
+
+        const fetchProducts = async () => {
+            try {
+                setProductsLoading(true);
+                setProductsError("");
+
+                const response = await fetch(
+                    "http://localhost:5000/api/products",
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch products");
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(
+                        data.message || "Could not load products"
+                    );
+                }
+
+                setAllProducts(data.products);
+
+            } catch (error) {
+                if (error.name === "AbortError") return;
+
+                console.error("Products Fetch Error:", error);
+
+                setProductsError(
+                    "Unable to load products. Please try again."
+                );
+
+            } finally {
+                if (!controller.signal.aborted) {
+                    setProductsLoading(false);
+                }
+            }
+        };
+
+        fetchProducts();
+
+        return () => {
+            controller.abort();
+        };
+
+    }, []);
+
+    // ==============================
+    // Save Cart & Favorites
+    // ==============================
+
+    useEffect(() => {
+        localStorage.setItem(
+            "cartItems",
+            JSON.stringify(cartItems)
+        );
     }, [cartItems]);
 
-    // ✅ حفظ المفضلة في localStorage
     useEffect(() => {
         localStorage.setItem(
             "favorites",
@@ -42,13 +111,14 @@ const ShopContextProvider = ({ children }) => {
         );
     }, [favorites]);
 
-    
-    // Making a state for cart animation
+    // ==============================
+    // Cart Animation
+    // ==============================
+
     const [cartAnimation, setCartAnimation] = useState(false);
 
-    // ➕ إضافة منتج
+    // Add Product to Cart
     const addToCart = (id, quantity = 1) => {
-
         setCartItems((prev) => ({
             ...prev,
             [id]: (prev[id] || 0) + quantity,
@@ -59,10 +129,9 @@ const ShopContextProvider = ({ children }) => {
         setTimeout(() => {
             setCartAnimation(false);
         }, 300);
-
     };
 
-    // ➖ حذف منتج
+    // Remove Product from Cart
     const removeFromCart = (id, removeAll = false) => {
         setCartItems((prev) => {
             const updated = { ...prev };
@@ -77,58 +146,77 @@ const ShopContextProvider = ({ children }) => {
         });
     };
 
-    // 💖 إضافة منتج للمفضلة
+    // Clear Entire Cart
+    const clearCart = () => {
+        setCartItems({});
+    };
+
+    // ==============================
+    // Favorites Functions
+    // ==============================
+
+    // Add Product to Favorites
     const addToFavorites = (id) => {
-
-        setFavorites(prev => {
-
+        setFavorites((prev) => {
             if (prev.includes(id)) {
-
                 return prev;
-
             }
 
             return [...prev, id];
-
         });
     };
 
-    // 💔 إزالة منتج من المفضلة
-     const removeFromFavorites = (id) => {
+    // Remove Product from Favorites
+    const removeFromFavorites = (id) => {
+        setFavorites((prev) =>
+            prev.filter((item) => item !== id)
+        );
+    };
 
-            setFavorites(prev =>
-                prev.filter(item => item !== id)
-            );
-
-        };
-
-    // 💖 التحقق إذا كان المنتج في المفضلة
+    // Check if Product is Favorite
     const isFavorite = (id) => {
-
         return favorites.includes(id);
-
     };
 
-    // 💰 حساب الإجمالي
+    // ==============================
+    // Cart Total
+    // ==============================
+
     const getTotalCartAmount = () => {
-        return Object.entries(cartItems).reduce((total, [id, qty]) => {
-            const product = allProducts.find(
-                p => String(p._id) === String(id)
-            );
-            return total + (product ? product.price * qty : 0);
-        }, 0);
+        return Object.entries(cartItems).reduce(
+            (total, [id, qty]) => {
+                const product = allProducts.find(
+                    (p) => String(p._id) === String(id)
+                );
+
+                return total + (
+                    product ? product.price * qty : 0
+                );
+            },
+            0
+        );
     };
+
+    // ==============================
+    // Context Values
+    // ==============================
 
     const contextValue = {
         allProducts,
+        productsLoading,
+        productsError,
+
         cartItems,
         addToCart,
         removeFromCart,
+        clearCart,
         getTotalCartAmount,
+
         favorites,
         addToFavorites,
         removeFromFavorites,
         isFavorite,
+
         cartAnimation,
     };
 

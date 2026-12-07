@@ -654,6 +654,7 @@ def chat_api():
     return jsonify(result)
 
 
+
 @app.route("/widget.js", methods=["GET"])
 def widget_js():
     api_url = f"{BACKEND_BASE_URL}/api/chat"
@@ -678,6 +679,7 @@ def widget_js():
 
   const root = document.createElement("div");
   root.id = "falcon-chat-root";
+
   root.innerHTML = `
     <style>
       #falcon-chat-root {{
@@ -696,76 +698,136 @@ def widget_js():
         z-index: 99999;
         direction: rtl;
       }}
-      #falcon-chat-root * {{ box-sizing: border-box; }}
+
+      #falcon-chat-root * {{
+        box-sizing: border-box;
+      }}
+
       #falcon-chat-root button,
-      #falcon-chat-root input {{ font: inherit; }}
+      #falcon-chat-root input {{
+        font: inherit;
+      }}
+
       #falcon-chat-root .falcon-launcher {{
-        width: 64px; height: 64px; border: 0; border-radius: 22px;
-        color: #fff; cursor: pointer; font-size: 25px;
+        width: 64px;
+        height: 64px;
+        border: 0;
+        border-radius: 22px;
+        color: #fff;
+        cursor: pointer;
+        font-size: 25px;
         background: linear-gradient(120deg, var(--falcon-cyan), #6577dc 52%, var(--falcon-pink));
         box-shadow: 0 10px 34px rgba(6, 201, 232, .22), 0 8px 30px rgba(236, 72, 153, .18);
-        transition: transform .2s ease, box-shadow .2s ease;
-        display: flex; align-items: center; justify-content: center;
+        transition: transform .2s ease, box-shadow .2s ease, opacity .3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        /* مخفي أثناء المقدمة */
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
       }}
+
+      /* إظهار الزر بعد انتهاء المقدمة */
+      #falcon-chat-root .falcon-launcher.is-visible {{
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }}
+
       #falcon-chat-root .falcon-launcher:hover {{
         transform: translateY(-3px) scale(1.03);
       }}
+
       #falcon-chat-root .falcon-window {{
-        display: none; flex-direction: column;
+        display: none;
+        flex-direction: column;
         width: min(380px, calc(100vw - 28px));
         height: min(570px, calc(100vh - 112px));
-        margin-bottom: 14px; overflow: hidden;
+        margin-bottom: 14px;
+        overflow: hidden;
         border: 1px solid rgba(6, 201, 232, .28);
         border-radius: 22px;
         background: var(--falcon-bg);
         box-shadow: 0 22px 70px rgba(0, 0, 0, .48), 0 0 32px rgba(6, 201, 232, .08);
       }}
+
       #falcon-chat-root .falcon-window.is-open {{
         display: flex;
         animation: falcon-pop .2s ease-out;
       }}
+
       @keyframes falcon-pop {{
         from {{ opacity: 0; transform: translateY(10px) scale(.98); }}
         to {{ opacity: 1; transform: translateY(0) scale(1); }}
       }}
+
       #falcon-chat-root .falcon-header {{
         padding: 14px 16px;
         background: var(--falcon-panel);
         border-bottom: 1px solid rgba(148, 163, 184, .16);
-        display: flex; align-items: center; justify-content: space-between;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }}
+
       #falcon-chat-root .falcon-title {{
-        font-weight: 700; font-size: 15px;
+        font-weight: 700;
+        font-size: 15px;
       }}
+
       #falcon-chat-root .falcon-sub {{
-        font-size: 12px; color: var(--falcon-muted);
+        font-size: 12px;
+        color: var(--falcon-muted);
       }}
+
       #falcon-chat-root .falcon-close {{
-        background: transparent; border: 0; color: var(--falcon-muted);
-        font-size: 20px; cursor: pointer; padding: 4px 8px;
+        background: transparent;
+        border: 0;
+        color: var(--falcon-muted);
+        font-size: 20px;
+        cursor: pointer;
+        padding: 4px 8px;
       }}
+
       #falcon-chat-root .falcon-messages {{
-        flex: 1; overflow-y: auto; padding: 14px;
-        display: flex; flex-direction: column; gap: 10px;
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }}
+
       #falcon-chat-root .falcon-msg {{
-        max-width: 85%; padding: 10px 13px; border-radius: 15px;
-        font-size: 13.5px; line-height: 1.55; white-space: pre-line;
+        max-width: 85%;
+        padding: 10px 13px;
+        border-radius: 15px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        white-space: pre-line;
       }}
+
       #falcon-chat-root .falcon-msg.bot {{
         align-self: flex-start;
         background: var(--falcon-panel-2);
         border: 1px solid rgba(148, 163, 184, .14);
       }}
+
       #falcon-chat-root .falcon-msg.user {{
         align-self: flex-end;
         color: #fff;
         background: linear-gradient(120deg, var(--falcon-cyan), var(--falcon-pink));
       }}
+
       #falcon-chat-root .falcon-choices {{
-        display: flex; flex-wrap: wrap; gap: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
         padding: 0 14px 10px;
       }}
+
       #falcon-chat-root .falcon-choice-btn {{
         background: var(--falcon-panel-2);
         color: var(--falcon-text);
@@ -776,31 +838,48 @@ def widget_js():
         cursor: pointer;
         transition: background .15s ease, transform .15s ease;
       }}
+
       #falcon-chat-root .falcon-choice-btn:hover {{
         background: rgba(6, 201, 232, .16);
         transform: translateY(-1px);
       }}
+
       #falcon-chat-root .falcon-input-area {{
-        display: flex; gap: 8px; padding: 10px 12px;
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px;
         background: var(--falcon-panel);
         border-top: 1px solid rgba(148, 163, 184, .16);
       }}
+
       #falcon-chat-root .falcon-input {{
-        flex: 1; border: 1px solid rgba(148, 163, 184, .22);
-        border-radius: 12px; padding: 9px 12px;
-        background: var(--falcon-bg); color: var(--falcon-text);
-        font-size: 13.5px; outline: none;
+        flex: 1;
+        border: 1px solid rgba(148, 163, 184, .22);
+        border-radius: 12px;
+        padding: 9px 12px;
+        background: var(--falcon-bg);
+        color: var(--falcon-text);
+        font-size: 13.5px;
+        outline: none;
       }}
+
       #falcon-chat-root .falcon-input:focus {{
         border-color: var(--falcon-cyan);
       }}
+
       #falcon-chat-root .falcon-send {{
-        border: 0; border-radius: 12px; padding: 0 14px;
-        color: #fff; font-weight: 600; cursor: pointer;
+        border: 0;
+        border-radius: 12px;
+        padding: 0 14px;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
         background: linear-gradient(120deg, var(--falcon-cyan), var(--falcon-pink));
       }}
+
       #falcon-chat-root .falcon-send:disabled {{
-        opacity: .55; cursor: not-allowed;
+        opacity: .55;
+        cursor: not-allowed;
       }}
     </style>
 
@@ -812,8 +891,10 @@ def widget_js():
         </div>
         <button class="falcon-close" id="falcon-close" aria-label="إغلاق">✕</button>
       </div>
+
       <div class="falcon-messages" id="falcon-messages"></div>
       <div class="falcon-choices" id="falcon-choices"></div>
+
       <form class="falcon-input-area" id="falcon-form">
         <input class="falcon-input" id="falcon-input" type="text" placeholder="اكتب سؤالك هنا..." autocomplete="off" />
         <button class="falcon-send" id="falcon-send" type="submit">إرسال</button>
@@ -834,6 +915,19 @@ def widget_js():
   const inputEl = document.getElementById("falcon-input");
   const sendEl = document.getElementById("falcon-send");
 
+  // إظهار زر الشات بعد انتهاء المقدمة
+  function showFalconChat() {{
+    launcherEl.classList.add("is-visible");
+  }}
+
+  // استقبال إشارة انتهاء المقدمة
+  window.addEventListener("falcon:intro-finished", showFalconChat);
+
+  // معالجة حالة تحميل الـ widget بعد انتهاء المقدمة
+  if (window.__FALCON_INTRO_DONE__ === true) {{
+    showFalconChat();
+  }}
+
   function appendMessage(text, sender) {{
     const div = document.createElement("div");
     div.className = "falcon-msg " + sender;
@@ -846,6 +940,7 @@ def widget_js():
   function renderChoices(choices) {{
     choicesEl.innerHTML = "";
     if (!Array.isArray(choices) || !choices.length) return;
+
     choices.forEach((choiceText) => {{
       const btn = document.createElement("button");
       btn.type = "button";
@@ -873,6 +968,7 @@ def widget_js():
         headers: {{ "Content-Type": "application/json" }},
         body: JSON.stringify({{ message: clean, session_id: sessionId }}),
       }});
+
       const data = await res.json();
       typingEl.remove();
 
@@ -884,6 +980,7 @@ def widget_js():
 
       appendMessage(data.reply || "أهلاً بك في Falcon Store!", "bot");
       renderChoices(data.choices || ["العروض", "رجالي", "حريمي", "كوتشات", "إكسسوارات"]);
+
     }} catch (err) {{
       typingEl.remove();
       appendMessage("تعذر الاتصال بالسيرفر حالياً، حاول مرة أخرى.", "bot");
@@ -896,14 +993,17 @@ def widget_js():
 
   launcherEl.addEventListener("click", () => {{
     winEl.classList.toggle("is-open");
+
     if (winEl.classList.contains("is-open")) {{
       if (!msgsEl.children.length) {{
         appendMessage(
           "أهلاً وسهلاً بيك في Falcon Store 👋 إزاي أقدر أساعدك النهاردة؟",
           "bot"
         );
+
         renderChoices(["العروض", "رجالي", "حريمي", "كوتشات", "إكسسوارات"]);
       }}
+
       inputEl.focus();
     }}
   }});
@@ -917,7 +1017,7 @@ def widget_js():
     sendMessage(inputEl.value);
   }});
 }})();
-""";
+"""
 
     return Response(js_code, mimetype="application/javascript")
 

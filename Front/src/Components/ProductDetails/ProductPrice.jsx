@@ -1,19 +1,24 @@
+
 export default function ProductPrice({ product }) {
 
-    const discount =
-        product.oldPrice - product.price;
+    const hasDiscount =
+        product.oldPrice != null &&
+        product.oldPrice > product.price;
 
-    const discountPercentage =
-        Math.round(
-            (discount / product.oldPrice) * 100
-        );
+    const discount = hasDiscount
+        ? product.oldPrice - product.price
+        : 0;
+
+    const discountPercentage = hasDiscount
+        ? Math.round((discount / product.oldPrice) * 100)
+        : 0;
 
     return (
-
         <div className="mt-8">
 
             <div className="flex items-center gap-4">
 
+                {/* Current Price */}
                 <span
                     className="
                         text-4xl
@@ -24,41 +29,35 @@ export default function ProductPrice({ product }) {
                     ${product.price}
                 </span>
 
-                {
-                    product.oldPrice > product.price && (
-                        <span
-                            className="
-                                text-xl
-                                line-through
-                                text-gray-500
-                            "
-                        >
-                            ${product.oldPrice}
-                        </span>
-                    )
-                }
+                {/* Old Price */}
+                {hasDiscount && (
+                    <span
+                        className="
+                            text-xl
+                            line-through
+                            text-gray-500
+                        "
+                    >
+                        ${product.oldPrice}
+                    </span>
+                )}
 
             </div>
 
-            {
-                product.oldPrice > product.price && (
-
-                    <p
-                        className="
-                            mt-3
-                            text-green-400
-                            font-medium
-                        "
-                    >
-                        You Save ${discount}
-                        ({discountPercentage}% OFF)
-                    </p>
-
-                )
-            }
+            {/* Discount Information */}
+            {hasDiscount && (
+                <p
+                    className="
+                        mt-3
+                        text-green-400
+                        font-medium
+                    "
+                >
+                    You Save ${discount}
+                    ({discountPercentage}% OFF)
+                </p>
+            )}
 
         </div>
-
     );
-
 }
