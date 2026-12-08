@@ -66,7 +66,7 @@ export default function Login() {
       setIsLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        "https://falcon-shop-i96s.vercel.app/api/auth/login",
         {
           method: "POST",
           headers: {

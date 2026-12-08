@@ -83,7 +83,7 @@ export default function Checkout() {
 
             // Send Order to Backend
             const response = await fetch(
-                "http://localhost:5000/api/orders",
+                "https://falcon-shop-i96s.vercel.app/api/orders",
                 {
                     method: "POST",
 

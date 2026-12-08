@@ -69,7 +69,7 @@ const handleSubmit = async (e) => {
     const registeredEmail = formData.email.trim();
 
     const response = await fetch(
-      "http://localhost:5000/api/auth/register",
+      "https://falcon-shop-i96s.vercel.app/api/auth/register",
       {
         method: "POST",
         headers: {

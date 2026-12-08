@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   const checkAuth = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/me",
+        "https://falcon-shop-i96s.vercel.app/api/auth/me",
         {
           method: "GET",
           credentials: "include",
@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
   // تسجيل الخروج
   const logout = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/auth/logout",
+      "https://falcon-shop-i96s.vercel.app/api/auth/logout",
       {
         method: "POST",
         credentials: "include",

@@ -25,7 +25,7 @@ const Products = () => {
       setError("");
 
       const response = await fetch(
-        "http://localhost:5000/api/products",
+        "https://falcon-shop-i96s.vercel.app/api/products",
         {
           method: "GET",
           credentials: "include",

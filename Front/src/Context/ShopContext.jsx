@@ -51,7 +51,7 @@ const ShopContextProvider = ({ children }) => {
                 setProductsError("");
 
                 const response = await fetch(
-                    "http://localhost:5000/api/products",
+                    "https://falcon-shop-i96s.vercel.app/api/products",
                     { signal: controller.signal }
                 );
 

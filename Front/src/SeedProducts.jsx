@@ -41,7 +41,7 @@ export default function SeedProducts() {
 
             // إرسال المنتجات إلى Backend
             const response = await fetch(
-                "http://localhost:5000/api/products/seed",
+                "https://falcon-shop-i96s.vercel.app/api/products/seed",
                 {
                     method: "POST",
                     headers: {
