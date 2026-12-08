@@ -3,12 +3,22 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+// تحديد بيئة التشغيل
+const isProduction = process.env.NODE_ENV === "production";
+
 // إعدادات Cookie
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 أيام
+};
+
+// إعدادات حذف Cookie
+const clearCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
 };
 
 // إنشاء JWT Token
@@ -79,12 +89,8 @@ const register = async (req, res) => {
       password: hashedPassword,
     });
 
-    // مسح أي جلسة قديمة، بدون تسجيل دخول المستخدم الجديد
-    res.clearCookie("token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
+    // مسح أي جلسة قديمة
+    res.clearCookie("token", clearCookieOptions);
 
     return res.status(201).json({
       success: true,
@@ -93,7 +99,6 @@ const register = async (req, res) => {
     });
 
   } catch (error) {
-    // معالجة تكرار الإيميل
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
@@ -172,11 +177,7 @@ const login = async (req, res) => {
 
 // ================= LOGOUT =================
 const logout = (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
+  res.clearCookie("token", clearCookieOptions);
 
   return res.status(200).json({
     success: true,
