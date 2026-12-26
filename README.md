@@ -2,6 +2,8 @@
 
 A full stack e-commerce web application for an online clothing store, built with **React (Vite)** on the frontend and **Node.js, Express, and MongoDB** on the backend.
 
+**Live Demo:** [falcon-store.vercel.app](https://falcon-store.vercel.app/)
+
 ## Features
 
 - User authentication with login and signup pages and protected routes
