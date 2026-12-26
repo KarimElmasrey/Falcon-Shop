@@ -21,6 +21,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://falcon-store.vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
