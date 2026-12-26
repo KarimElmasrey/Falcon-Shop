@@ -6,10 +6,14 @@ require("dotenv").config();
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
+// ================= IMPORT ROUTES =================
+
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+
+// ================= CREATE APP =================
 
 const app = express();
 
@@ -43,14 +47,19 @@ app.use(cookieParser());
 app.use(async (req, res, next) => {
   try {
     if (mongoose.connection.readyState !== 1) {
+      if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI is missing in environment variables.");
+      }
+
       await mongoose.connect(process.env.MONGO_URI);
+      console.log("MongoDB Connected Successfully!");
     }
 
     next();
   } catch (error) {
     console.error("MongoDB Connection Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Database connection failed",
     });
@@ -70,6 +79,17 @@ app.get("/", (req, res) => {
   res.send("Falcon Store API is Running!");
 });
 
-// ================= EXPORT APP =================
+// ================= LOCAL SERVER =================
+
+// تشغيل السيرفر محليًا فقط
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log(`Falcon Store API is running on port ${PORT}`);
+  });
+}
+
+// ================= VERCEL EXPORT =================
 
 module.exports = app;

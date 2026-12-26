@@ -2,7 +2,7 @@
 import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle, Package, ShoppingBag } from "lucide-react";
-
+import API_URL from "../config/api";
 import { ShopContext } from "../Context/ShopContext";
 
 import ShippingForm from "../Components/Checkout/ShippingForm";
@@ -83,7 +83,7 @@ export default function Checkout() {
 
             // Send Order to Backend
             const response = await fetch(
-                "https://falcon-shop-i96s.vercel.app/api/orders",
+                `${API_URL}/orders`,
                 {
                     method: "POST",
 

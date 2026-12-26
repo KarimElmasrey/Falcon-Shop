@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import API_URL from "../config/api";
 
 import {
   Package,
@@ -38,7 +38,7 @@ const AdminDashboard = () => {
       setError("");
 
       const response = await fetch(
-        "https://falcon-shop-i96s.vercel.app/api/admin/dashboard",
+        `${API_URL}/admin/dashboard`,
         {
           method: "GET",
           credentials: "include",

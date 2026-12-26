@@ -1,24 +1,26 @@
-
 const express = require("express");
-
 const router = express.Router();
 
+// Controllers
 const {
-    getAllProducts,
-    getProductById,
-    createProduct,
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
 } = require("../controllers/productController");
 
-const { seedProducts } = require("../controllers/seedController");
+// Middleware
+const { protect } = require("../middleware/authMiddleware");
+const { adminOnly } = require("../middleware/adminMiddleware");
 
-
-// GET all products
+// Public Routes
 router.get("/", getAllProducts);
-// POST create product
-router.post("/", createProduct);
-// & ملاحظة: مسار /seed مخصص لعملية تجهيز البيانات أثناء التطوير؛ لا تتركه مفتوحًا للعامة عند نشر الموقع. &
-router.post("/seed", seedProducts);
-// GET product by ID
 router.get("/:id", getProductById);
+
+// Admin Only Routes
+router.post("/", protect, adminOnly, createProduct);
+router.put("/:id", protect, adminOnly, updateProduct);
+router.delete("/:id", protect, adminOnly, deleteProduct);
 
 module.exports = router;

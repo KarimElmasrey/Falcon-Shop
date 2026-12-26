@@ -1,6 +1,5 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
-
+import API_URL from "../config/api";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -11,7 +10,7 @@ export function AuthProvider({ children }) {
   const checkAuth = async () => {
     try {
       const response = await fetch(
-        "https://falcon-shop-i96s.vercel.app/api/auth/me",
+        `${API_URL}/auth/me`,
         {
           method: "GET",
           credentials: "include",
@@ -40,7 +39,7 @@ export function AuthProvider({ children }) {
   // تسجيل الخروج
   const logout = async () => {
     const response = await fetch(
-      "https://falcon-shop-i96s.vercel.app/api/auth/logout",
+      `${API_URL}/auth/logout`,
       {
         method: "POST",
         credentials: "include",

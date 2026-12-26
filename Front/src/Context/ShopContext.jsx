@@ -1,5 +1,7 @@
 
 import { createContext, useEffect, useState } from "react";
+import API_URL from "../config/api";
+import { useAuth } from "./AuthContext";
 
 // Create Context
 // eslint-disable-next-line react-refresh/only-export-components
@@ -8,30 +10,26 @@ export const ShopContext = createContext();
 const ShopContextProvider = ({ children }) => {
 
     // ==============================
-    // Cart State
+    // Authentication
     // ==============================
 
-    const [cartItems, setCartItems] = useState(() => {
-        try {
-            const saved = localStorage.getItem("cartItems");
-            return saved ? JSON.parse(saved) : {};
-        } catch {
-            return {};
-        }
-    });
+    const { user, loading: authLoading } = useAuth();
+
+    // Support both possible ID fields
+    const userId = user?._id || user?.id || null;
+
+    // Separate storage for every user and guests
+    const storageKey = userId ? String(userId) : "guest";
 
     // ==============================
-    // Favorites State
+    // Cart & Favorites State
     // ==============================
 
-    const [favorites, setFavorites] = useState(() => {
-        try {
-            const saved = localStorage.getItem("favorites");
-            return saved ? JSON.parse(saved) : [];
-        } catch {
-            return [];
-        }
-    });
+    const [cartItems, setCartItems] = useState({});
+    const [favorites, setFavorites] = useState([]);
+
+    // Tracks which account's data is currently loaded
+    const [activeStorageKey, setActiveStorageKey] = useState(null);
 
     // ==============================
     // Products State (MongoDB)
@@ -41,7 +39,71 @@ const ShopContextProvider = ({ children }) => {
     const [productsLoading, setProductsLoading] = useState(true);
     const [productsError, setProductsError] = useState("");
 
+    // ==============================
+    // Load Cart & Favorites per User
+    // ==============================
+
+    useEffect(() => {
+        if (authLoading) return;
+
+        try {
+            const savedCart = localStorage.getItem(
+                `cartItems_${storageKey}`
+            );
+
+            const savedFavorites = localStorage.getItem(
+                `favorites_${storageKey}`
+            );
+
+            setCartItems(
+                savedCart ? JSON.parse(savedCart) : {}
+            );
+
+            setFavorites(
+                savedFavorites ? JSON.parse(savedFavorites) : []
+            );
+
+        } catch (error) {
+            console.error("Storage Loading Error:", error);
+
+            setCartItems({});
+            setFavorites([]);
+        }
+
+        setActiveStorageKey(storageKey);
+
+    }, [authLoading, storageKey]);
+
+    // ==============================
+    // Save Cart & Favorites per User
+    // ==============================
+
+    useEffect(() => {
+        // Prevent saving before the correct user's data is loaded
+        if (authLoading || activeStorageKey !== storageKey) return;
+
+        localStorage.setItem(
+            `cartItems_${storageKey}`,
+            JSON.stringify(cartItems)
+        );
+
+        localStorage.setItem(
+            `favorites_${storageKey}`,
+            JSON.stringify(favorites)
+        );
+
+    }, [
+        cartItems,
+        favorites,
+        authLoading,
+        storageKey,
+        activeStorageKey
+    ]);
+
+    // ==============================
     // Fetch Products from Backend
+    // ==============================
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -51,7 +113,7 @@ const ShopContextProvider = ({ children }) => {
                 setProductsError("");
 
                 const response = await fetch(
-                    "https://falcon-shop-i96s.vercel.app/api/products",
+                    `${API_URL}/products`,
                     { signal: controller.signal }
                 );
 
@@ -92,24 +154,6 @@ const ShopContextProvider = ({ children }) => {
         };
 
     }, []);
-
-    // ==============================
-    // Save Cart & Favorites
-    // ==============================
-
-    useEffect(() => {
-        localStorage.setItem(
-            "cartItems",
-            JSON.stringify(cartItems)
-        );
-    }, [cartItems]);
-
-    useEffect(() => {
-        localStorage.setItem(
-            "favorites",
-            JSON.stringify(favorites)
-        );
-    }, [favorites]);
 
     // ==============================
     // Cart Animation
@@ -155,7 +199,6 @@ const ShopContextProvider = ({ children }) => {
     // Favorites Functions
     // ==============================
 
-    // Add Product to Favorites
     const addToFavorites = (id) => {
         setFavorites((prev) => {
             if (prev.includes(id)) {
@@ -166,14 +209,12 @@ const ShopContextProvider = ({ children }) => {
         });
     };
 
-    // Remove Product from Favorites
     const removeFromFavorites = (id) => {
         setFavorites((prev) =>
             prev.filter((item) => item !== id)
         );
     };
 
-    // Check if Product is Favorite
     const isFavorite = (id) => {
         return favorites.includes(id);
     };

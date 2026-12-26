@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import API_URL from "../config/api";
 import {
   Eye,
   EyeOff,
@@ -66,7 +67,7 @@ export default function Login() {
       setIsLoading(true);
 
       const response = await fetch(
-        "https://falcon-shop-i96s.vercel.app/api/auth/login",
+        `${API_URL}/auth/login`,
         {
           method: "POST",
           headers: {

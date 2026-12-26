@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import API_URL from "../config/api";
 import {
   Eye,
   EyeOff,
@@ -69,7 +70,7 @@ const handleSubmit = async (e) => {
     const registeredEmail = formData.email.trim();
 
     const response = await fetch(
-      "https://falcon-shop-i96s.vercel.app/api/auth/register",
+      `${API_URL}/auth/register`,
       {
         method: "POST",
         headers: {
